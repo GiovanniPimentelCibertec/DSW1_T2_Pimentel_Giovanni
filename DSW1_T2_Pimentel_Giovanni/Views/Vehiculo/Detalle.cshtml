@@ -1,0 +1,47 @@
+@model DSW1_T2_Pimentel_Giovanni.Models.Vehiculo
+@{
+    ViewData["Title"] = "Detalle del vehículo";
+}
+
+<h1>Detalle del vehículo</h1>
+
+<partial name="_Alertas" />
+
+<dl class="row">
+    <dt class="col-sm-2">Id</dt>
+    <dd class="col-sm-10">@Model.Id</dd>
+    <dt class="col-sm-2">Placa</dt>
+    <dd class="col-sm-10">@Model.Placa</dd>
+    <dt class="col-sm-2">Marca</dt>
+    <dd class="col-sm-10">@Model.Marca</dd>
+    <dt class="col-sm-2">Modelo</dt>
+    <dd class="col-sm-10">@Model.Modelo</dd>
+    <dt class="col-sm-2">Año</dt>
+    <dd class="col-sm-10">@Model.Anio</dd>
+    <dt class="col-sm-2">Precio</dt>
+    <dd class="col-sm-10">@Model.Precio?.ToString("N2")</dd>
+    <dt class="col-sm-2">Estado</dt>
+    <dd class="col-sm-10"><partial name="_Estado" model="Model.Estado" /></dd>
+</dl>
+
+@if (Model.Estado == DSW1_T2_Pimentel_Giovanni.Models.Vehiculo.Disponible)
+{
+    <form asp-action="Reservar" asp-route-id="@Model.Id" method="post" class="d-inline"
+          onsubmit="return confirm('¿Desea reservar este vehículo?');">
+        <button type="submit" class="btn btn-success">Reservar vehículo</button>
+    </form>
+}
+else if (Model.Estado == DSW1_T2_Pimentel_Giovanni.Models.Vehiculo.Reservado)
+{
+    <form asp-action="FinalizarReserva" asp-route-id="@Model.Id" method="post" class="d-inline"
+          onsubmit="return confirm('¿Confirma que el cliente devolvió el vehículo?');">
+        <button type="submit" class="btn btn-warning">Finalizar reserva</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">El vehículo está en mantenimiento y no se puede reservar.</p>
+}
+
+<a asp-action="Buscar" class="btn btn-outline-secondary">Buscar otro vehículo</a>
+<a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
