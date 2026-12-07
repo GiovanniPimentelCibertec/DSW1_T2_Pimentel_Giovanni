@@ -27,7 +27,10 @@ BEGIN
     ('BCD-234', 'Toyota', 'Hilux', 2023, 35900.00, 'Disponible'),
     ('CDE-345', 'Hyundai', 'Tucson', 2021, 24900.00, 'Reservado'),
     ('DEF-456', 'Kia', 'Rio', 2020, 13500.00, 'Mantenimiento'),
-    ('EFG-567', 'Nissan', 'Sentra', 2024, 21000.00, 'Disponible');
+    ('EFG-567', 'Nissan', 'Sentra', 2024, 21000.00, 'Disponible'),
+    ('FGH-678', 'Hyundai', 'Accent', 2023, 15900.00, 'Disponible'),
+    ('GHI-789', 'Kia', 'Sportage', 2024, 28700.00, 'Disponible'),
+    ('HIJ-890', 'Nissan', 'Frontier', 2022, 33400.00, 'Mantenimiento');
 END
 GO
 
