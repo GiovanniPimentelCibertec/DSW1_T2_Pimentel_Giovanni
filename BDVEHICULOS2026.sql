@@ -100,6 +100,20 @@ BEGIN
 END
 GO
 
+CREATE OR ALTER PROCEDURE dbo.usp_BuscarVehiculos
+    @Marca VARCHAR(60),
+    @Modelo VARCHAR(60)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT Id, Placa, Marca, Modelo, Anio, Precio, Estado
+    FROM dbo.Vehiculos
+    WHERE Marca LIKE '%' + @Marca + '%'
+      AND Modelo LIKE '%' + @Modelo + '%'
+    ORDER BY Marca, Modelo;
+END
+GO
+
 CREATE OR ALTER PROCEDURE dbo.usp_ObtenerVehiculo
     @Id INT
 AS
@@ -108,5 +122,29 @@ BEGIN
     SELECT Id, Placa, Marca, Modelo, Anio, Precio, Estado
     FROM dbo.Vehiculos
     WHERE Id = @Id;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_ReservarVehiculo
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Vehiculos
+    SET Estado = 'Reservado'
+    WHERE Id = @Id AND Estado = 'Disponible';
+    SELECT @@ROWCOUNT AS FilasAfectadas;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_FinalizarReservaVehiculo
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Vehiculos
+    SET Estado = 'Disponible'
+    WHERE Id = @Id AND Estado = 'Reservado';
+    SELECT @@ROWCOUNT AS FilasAfectadas;
 END
 GO

@@ -30,6 +30,23 @@ namespace DSW1_T2_Pimentel_Giovanni.Controllers
             return lista;
         }
 
+        [NonAction]
+        public IEnumerable<Vehiculo> BuscarVehiculos(string marca, string modelo)
+        {
+            var lista = new List<Vehiculo>();
+            using var cn = new SqlConnection(_cadenaConexion);
+            using var cmd = new SqlCommand("dbo.usp_BuscarVehiculos", cn) { CommandType = CommandType.StoredProcedure };
+            cmd.Parameters.Add("@Marca", SqlDbType.VarChar, 60).Value = marca;
+            cmd.Parameters.Add("@Modelo", SqlDbType.VarChar, 60).Value = modelo;
+            cn.Open();
+            using var dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                lista.Add(MapearVehiculo(dr));
+            }
+            return lista;
+        }
+
         private Vehiculo? ObtenerVehiculo(int id)
         {
             using var cn = new SqlConnection(_cadenaConexion);
@@ -228,6 +245,121 @@ namespace DSW1_T2_Pimentel_Giovanni.Controllers
                 TempData["Error"] = "No se pudo eliminar el vehículo: " + ex.Message;
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public IActionResult Buscar(string? marca, string? modelo)
+        {
+            ViewBag.Marca = marca;
+            ViewBag.Modelo = modelo;
+            ViewBag.Error = TempData["Error"]?.ToString();
+            if (string.IsNullOrWhiteSpace(marca) && string.IsNullOrWhiteSpace(modelo))
+            {
+                return View(new List<Vehiculo>());
+            }
+            try
+            {
+                var resultados = BuscarVehiculos((marca ?? string.Empty).Trim(), (modelo ?? string.Empty).Trim()).ToList();
+                ViewBag.Mensaje = resultados.Count == 0
+                    ? "No se encontraron vehículos con esa marca y modelo."
+                    : $"Se encontraron {resultados.Count} vehículo(s).";
+                return View(resultados);
+            }
+            catch (SqlException ex)
+            {
+                ViewBag.Error = "No se pudo realizar la búsqueda: " + ex.Message;
+                return View(new List<Vehiculo>());
+            }
+        }
+
+        [HttpGet]
+        public IActionResult Detalle(int id)
+        {
+            ViewBag.Mensaje = TempData["Mensaje"]?.ToString();
+            ViewBag.Error = TempData["Error"]?.ToString();
+            try
+            {
+                var vehiculo = ObtenerVehiculo(id);
+                if (vehiculo == null)
+                {
+                    TempData["Error"] = "El vehículo indicado no existe.";
+                    return RedirectToAction(nameof(Buscar));
+                }
+                return View(vehiculo);
+            }
+            catch (SqlException ex)
+            {
+                TempData["Error"] = "No se pudo cargar el vehículo: " + ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Reservar(int id)
+        {
+            try
+            {
+                var vehiculo = ObtenerVehiculo(id);
+                if (vehiculo == null)
+                {
+                    TempData["Error"] = "El vehículo indicado no existe.";
+                    return RedirectToAction(nameof(Buscar));
+                }
+                if (vehiculo.Estado != Vehiculo.Disponible)
+                {
+                    TempData["Error"] = $"No se puede reservar: el vehículo está en estado {vehiculo.Estado}.";
+                    return RedirectToAction(nameof(Detalle), new { id });
+                }
+                var filas = EjecutarPorId("dbo.usp_ReservarVehiculo", id);
+                if (filas == 0)
+                {
+                    TempData["Error"] = "No se pudo reservar: el vehículo ya no está disponible.";
+                }
+                else
+                {
+                    TempData["Mensaje"] = $"El vehículo {vehiculo.Placa} fue reservado correctamente.";
+                }
+            }
+            catch (SqlException ex)
+            {
+                TempData["Error"] = "No se pudo reservar el vehículo: " + ex.Message;
+            }
+            return RedirectToAction(nameof(Detalle), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult FinalizarReserva(int id)
+        {
+            try
+            {
+                var vehiculo = ObtenerVehiculo(id);
+                if (vehiculo == null)
+                {
+                    TempData["Error"] = "El vehículo indicado no existe.";
+                    return RedirectToAction(nameof(Buscar));
+                }
+                if (vehiculo.Estado != Vehiculo.Reservado)
+                {
+                    TempData["Error"] = "Solo se puede finalizar la reserva de un vehículo en estado Reservado.";
+                    return RedirectToAction(nameof(Detalle), new { id });
+                }
+                var filas = EjecutarPorId("dbo.usp_FinalizarReservaVehiculo", id);
+                if (filas == 0)
+                {
+                    TempData["Error"] = "No se pudo finalizar la reserva: el vehículo ya no está reservado.";
+                }
+                else
+                {
+                    TempData["Mensaje"] = $"La reserva del vehículo {vehiculo.Placa} finalizó. Ahora está Disponible.";
+                }
+            }
+            catch (SqlException ex)
+            {
+                TempData["Error"] = "No se pudo finalizar la reserva: " + ex.Message;
+            }
+            return RedirectToAction(nameof(Detalle), new { id });
         }
     }
 }

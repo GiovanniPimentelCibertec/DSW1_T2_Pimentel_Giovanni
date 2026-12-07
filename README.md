@@ -22,10 +22,13 @@ Es una aplicación web para llevar el control de los vehículos de una empresa.
 - Registrar, editar y eliminar
 - Valida que no falten datos, que el año y el precio sean correctos y que el estado sea Disponible, Reservado o Mantenimiento
 - No deja repetir la placa
+- Buscar por marca y modelo
+- Ver el detalle de un vehículo
+- Reservar un vehículo si está Disponible
+- Finalizar la reserva cuando lo devuelven
 
 ## Pendiente
 
-- Búsqueda y reserva de vehículos
 - Paginación del listado
 
 ## Autor
