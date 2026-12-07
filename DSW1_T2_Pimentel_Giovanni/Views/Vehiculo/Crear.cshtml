@@ -1,0 +1,14 @@
+@model DSW1_T2_Pimentel_Giovanni.Models.Vehiculo
+@{
+    ViewData["Title"] = "Registrar vehículo";
+}
+
+<h1>Registrar nuevo vehículo</h1>
+
+<form asp-action="Crear" method="post">
+    <partial name="_Form" model="Model" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

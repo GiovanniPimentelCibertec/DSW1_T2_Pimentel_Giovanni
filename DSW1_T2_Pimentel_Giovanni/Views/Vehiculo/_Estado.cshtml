@@ -1,0 +1,10 @@
+@model string
+@{
+    var clase = Model switch
+    {
+        "Disponible" => "bg-success",
+        "Reservado" => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}
+<span class="badge @clase">@Model</span>

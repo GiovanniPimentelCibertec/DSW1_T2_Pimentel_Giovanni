@@ -10,9 +10,21 @@ Es una aplicación web para llevar el control de los vehículos de una empresa.
 - SQL Server
 - ADO.NET con procedimientos almacenados
 
+## Cómo correrlo
+
+1. Ejecutar el archivo `BDVEHICULOS2026.sql` en SQL Server. Crea la base de datos, la tabla, unos datos de prueba y los procedimientos.
+2. Revisar la cadena de conexión en `appsettings.json`. Está puesta para `localhost\SQLEXPRESS` con autenticación de Windows.
+3. Abrir el proyecto en Visual Studio y ejecutarlo.
+
+## Qué tiene
+
+- Listado de vehículos
+- Registrar, editar y eliminar
+- Valida que no falten datos, que el año y el precio sean correctos y que el estado sea Disponible, Reservado o Mantenimiento
+- No deja repetir la placa
+
 ## Pendiente
 
-- Mantenimiento de vehículos (registrar, listar, editar y eliminar)
 - Búsqueda y reserva de vehículos
 - Paginación del listado
 
