@@ -54,3 +54,17 @@
         }
     </tbody>
 </table>
+
+@if (ViewBag.paginas > 1)
+{
+    <nav aria-label="Páginas del listado">
+        <ul class="pagination">
+            @for (int i = 0; i < ViewBag.paginas; i++)
+            {
+                <li class="page-item @(i == ViewBag.p ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-p="@i">@(i + 1)</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
