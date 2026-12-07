@@ -1,0 +1,8 @@
+@if (ViewBag.Mensaje != null)
+{
+    <div class="alert alert-success" role="alert">@ViewBag.Mensaje</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+}
