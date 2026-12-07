@@ -7,6 +7,8 @@ namespace DSW1_T2_Pimentel_Giovanni.Controllers
 {
     public class VehiculoController : Controller
     {
+        private const int FilasPorPagina = 5;
+
         private readonly string _cadenaConexion;
 
         public VehiculoController(IConfiguration configuration)
@@ -112,13 +114,29 @@ namespace DSW1_T2_Pimentel_Giovanni.Controllers
             };
         }
 
-        public IActionResult Index()
+        public IActionResult Index(int p = 0)
         {
             ViewBag.Mensaje = TempData["Mensaje"]?.ToString();
             ViewBag.Error = TempData["Error"]?.ToString();
+            ViewBag.p = 0;
+            ViewBag.paginas = 1;
             try
             {
-                return View(ListarVehiculos());
+                var vehiculos = ListarVehiculos();
+                int total = vehiculos.Count();
+                int paginas = total % FilasPorPagina == 0 ? total / FilasPorPagina : total / FilasPorPagina + 1;
+                if (paginas == 0)
+                {
+                    paginas = 1;
+                }
+                if (p < 0 || p >= paginas)
+                {
+                    p = 0;
+                }
+                ViewBag.p = p;
+                ViewBag.paginas = paginas;
+                ViewBag.total = total;
+                return View(vehiculos.Skip(p * FilasPorPagina).Take(FilasPorPagina));
             }
             catch (SqlException ex)
             {

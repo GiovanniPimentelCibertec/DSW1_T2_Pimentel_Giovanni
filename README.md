@@ -18,7 +18,7 @@ Es una aplicación web para llevar el control de los vehículos de una empresa.
 
 ## Qué tiene
 
-- Listado de vehículos
+- Listado de vehículos con paginación de 5 en 5
 - Registrar, editar y eliminar
 - Valida que no falten datos, que el año y el precio sean correctos y que el estado sea Disponible, Reservado o Mantenimiento
 - No deja repetir la placa
@@ -26,10 +26,6 @@ Es una aplicación web para llevar el control de los vehículos de una empresa.
 - Ver el detalle de un vehículo
 - Reservar un vehículo si está Disponible
 - Finalizar la reserva cuando lo devuelven
-
-## Pendiente
-
-- Paginación del listado
 
 ## Autor
 
